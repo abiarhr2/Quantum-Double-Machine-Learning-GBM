@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=qnn_pca_boot
+#SBATCH --array=0-19%8
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --time=04:00:00
@@ -8,21 +9,20 @@
 #SBATCH --output=logs/boot_%A_%a.out
 #SBATCH --error=logs/boot_%A_%a.err
 set -euo pipefail
-cd "$ROOT"
-source "$VENV/bin/activate"
+cd "${ROOT:-$SLURM_SUBMIT_DIR}"
+source "${VENV:-$HOME/venv_qdml}/bin/activate"
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
 start=$((SLURM_ARRAY_TASK_ID * 50))
 end=$((start + 50))
 on_timeout() {
-  trap - USR1
-  echo "Time limit approaching; requesting requeue for job ${SLURM_JOB_ID}"
-  scontrol requeue "${SLURM_JOB_ID}" || echo "Requeue failed: submit this job again manually" >&2
+  trap '' USR1
   kill -TERM "$child" 2>/dev/null || true
   wait "$child" 2>/dev/null || true
-  exit 1
+  scontrol requeue "${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}"
+  exit 0
 }
-trap on_timeout USR1
-python -u "$BOOTSTRAP_SCRIPT" --start "$start" --end "$end" --skip-original &
+python -u "${BOOTSTRAP_SCRIPT:-bootstrap_qnn_pca.py}" --start "$start" --end "$end" --skip-original --no-compare &
 child=$!
+trap on_timeout USR1
 wait "$child"
 
