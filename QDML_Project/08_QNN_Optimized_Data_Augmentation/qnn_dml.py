@@ -1,43 +1,45 @@
-"""Training and PLR score from the experiment 05 optimized QNN."""
+"""Training and PLR score for the PCA-QNN selected in Experiment 07."""
 import time
 
 import numpy as np
 from scipy.stats import norm
+from sklearn.decomposition import PCA
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import log_loss
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 from augmentation_bn import diagnostics, generate
-from config import synthetic_count
+from config import PCA_COMPONENTS, QNN_EPOCHS, QNN_LAYERS, QNN_LR, synthetic_count
 
 
 def quantum_nn_fit_predict(Xtr, ytr, Xte, seed):
-    # Inputs have already been transformed by the original fold-local pipeline.
+    # Inputs have already been transformed by the Experiment 07 fold-local PCA pipeline.
     import pennylane as qml
     from pennylane import numpy as pnp
 
-    dev = qml.device('lightning.qubit', wires=12)
+    dev = qml.device('lightning.qubit', wires=PCA_COMPONENTS)
 
     @qml.qnode(dev, diff_method='adjoint')
     def circuit(weights, x):
-        qml.AngleEmbedding(x, wires=range(12), rotation='Y')
-        qml.StronglyEntanglingLayers(weights, wires=range(12))
+        qml.AngleEmbedding(x, wires=range(PCA_COMPONENTS), rotation='Y')
+        qml.StronglyEntanglingLayers(weights, wires=range(PCA_COMPONENTS))
         return qml.expval(qml.PauliZ(0))
 
     def predict(weights, X):
         return (1 - pnp.array([circuit(weights, x) for x in X])) / 2
 
     rng = np.random.RandomState(seed)
-    weights = pnp.array(0.1 * rng.randn(3, 12, 3), requires_grad=True)
-    opt = qml.AdamOptimizer(stepsize=0.05)
+    weights = pnp.array(0.1 * rng.randn(QNN_LAYERS, PCA_COMPONENTS, 3), requires_grad=True)
+    opt = qml.AdamOptimizer(stepsize=QNN_LR)
     target = pnp.array(ytr, dtype=float)
 
     def cost(w):
         p = pnp.clip(predict(w, Xtr), 1e-6, 1 - 1e-6)
         return -pnp.mean(target * pnp.log(p) + (1 - target) * pnp.log(1 - p))
 
-    for _ in range(120):
-        weights, _ = opt.step_and_cost(cost, weights)
+    for _ in range(QNN_EPOCHS):
+        weights = opt.step(cost, weights)
     predictions = np.array(predict(weights, Xte), dtype=float)
     if not np.isfinite(predictions).all():
         raise FloatingPointError('Nonfinite QNN predictions')
@@ -53,8 +55,12 @@ def fit_fold(Xtr, Ytr, Dtr, Xte, method, percent, seed, fold):
     imputer = SimpleImputer(strategy='median').fit(Xtr)
     real = imputer.transform(Xtr)
     if real.shape[1] != 12:
-        raise ValueError('The optimized QNN requires 12 nonempty training columns')
-    scaler = MinMaxScaler(feature_range=(-np.pi, np.pi)).fit(real)
+        raise ValueError('The PCA-QNN requires 12 nonempty radiomic columns before PCA')
+    projection = make_pipeline(
+        StandardScaler(),
+        PCA(n_components=PCA_COMPONENTS, svd_solver="full"),
+        MinMaxScaler(feature_range=(-np.pi, np.pi), clip=True),
+    ).fit(real)
     count = synthetic_count(len(real), percent)
     audit = None
     start = time.perf_counter()
@@ -71,8 +77,8 @@ def fit_fold(Xtr, Ytr, Dtr, Xte, method, percent, seed, fold):
     else:
         raise ValueError(f'Unavailable or invalid augmentation: {method}-{percent}')
 
-    train = scaler.transform(Xtr)
-    test = scaler.transform(imputer.transform(Xte))
+    train = projection.transform(Xtr)
+    test = projection.transform(imputer.transform(Xte))
     fit_start = time.perf_counter()
     g = quantum_nn_fit_predict(train, Ytr, test, seed)
     m = quantum_nn_fit_predict(train, Dtr, test, seed)

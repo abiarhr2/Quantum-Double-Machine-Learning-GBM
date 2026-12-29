@@ -1,0 +1,12 @@
+{
+  "revision": "single_encoding_historical_v2",
+  "phases": ["phase_a", "phase_b", "phase_c", "phase_d2", "evaluation", "bootstrap"],
+  "encoding": "single_RY",
+  "bootstrap_models_to_train": ["optimized"],
+  "bootstrap_group_ids": "original_patient_indices",
+  "bootstrap_training_seed": "bootstrap_seed_plus_iteration",
+  "reference_bundle": "historical_bootstrap/references.json",
+  "historical_05_source": "Projet_qdml_bootstrap/05_QNN_Optimized_Paired_Bootstrap/resultats_bootstrap_QNN_OPT",
+  "pairing_policy": "require_per_iteration_sample_and_fold_evidence",
+  "n_bootstrap": 1000
+}

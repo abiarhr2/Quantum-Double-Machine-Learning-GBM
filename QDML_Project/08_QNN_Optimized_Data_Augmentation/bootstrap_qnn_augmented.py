@@ -3,8 +3,8 @@ import time
 
 import numpy as np
 
-from config import BASELINE, BOOTSTRAPS, run_directory
-from data_utils import boot_indices, boot_valid, check_reference_folds, digest, fold_labels, load_data, splits
+from config import RUN_NAME, BASELINE, BOOTSTRAPS, run_directory
+from data_utils import boot_indices, boot_valid, check_fold_protocol, digest, fold_labels, load_data, splits
 from qnn_dml import dml, fit_fold, losses
 from select_augmentation import validate_selection
 from storage import cached, experiment_identity, finite_fields, read_json
@@ -64,7 +64,7 @@ def record_path(out, key):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--run', default='main')
+    parser.add_argument('--run', default=RUN_NAME)
     parser.add_argument('--start', type=int, default=0)
     parser.add_argument('--end', type=int, default=BOOTSTRAPS)
     args = parser.parse_args()
@@ -72,7 +72,7 @@ def main():
         parser.error('Invalid bootstrap range')
     out = run_directory(args.run)
     X, Y, D, patient_hash = load_data()
-    check_reference_folds(X, D)
+    check_fold_protocol(X, D)
     identity = experiment_identity(X, Y, D, patient_hash)
     _, _, cases = load_selection(out, identity)
     for b in range(args.start, args.end):

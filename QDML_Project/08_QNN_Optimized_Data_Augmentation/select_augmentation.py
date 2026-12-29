@@ -2,8 +2,8 @@ import argparse
 from statistics import mean, stdev
 
 from augmentation_seq import MISSING_SPECIFICATION
-from config import BASELINE, METHODS, RATIOS, SELECTION_SEED, planned_cases, run_directory, synthetic_count
-from data_utils import check_reference_folds, digest, fold_labels, load_data, splits
+from config import RUN_NAME, BASELINE, METHODS, RATIOS, SELECTION_SEED, planned_cases, run_directory, synthetic_count
+from data_utils import check_fold_protocol, digest, fold_labels, load_data, splits
 from qnn_dml import fit_fold, losses
 from storage import cached, experiment_identity, finite_fields
 
@@ -39,14 +39,14 @@ def choose(rows, method):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--run', default='main')
+    parser.add_argument('--run', default=RUN_NAME)
     parser.add_argument('--ratios', type=int, nargs='+', default=RATIOS)
     args = parser.parse_args()
     if len(set(args.ratios)) != len(args.ratios) or min(args.ratios) <= 0:
         parser.error('Ratios must be distinct positive integers')
     out = run_directory(args.run)
     X, Y, D, patient_hash = load_data()
-    check_reference_folds(X, D)
+    check_fold_protocol(X, D)
     identity = experiment_identity(X, Y, D, patient_hash)
     folds = splits(X, D, SELECTION_SEED)
     fold_hash = digest(fold_labels(folds, len(Y)))

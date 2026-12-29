@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#SBATCH --time=04:00:00
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --signal=B:USR1@300
+#SBATCH --requeue
+#SBATCH --open-mode=append
+#SBATCH --output=logs/exp10_%A_%a.out
+#SBATCH --error=logs/exp10_%A_%a.err
+set -euo pipefail
+exec bash "${SLURM_SUBMIT_DIR:?}/slurm/job.sh" evaluate "${1:?run}"

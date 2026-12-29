@@ -1,0 +1,101 @@
+{
+  "status": "PROVISIONAL_AWAITING_EXP09",
+  "qubits": 4,
+  "components": 4,
+  "encoding_policy": "single_stage_only",
+  "baseline_selection": "best_validated_single_encoding_within_each_outer_training_partition",
+  "primary_metric": "mean_seed((pooled_LL_g+pooled_LL_m)/2)",
+  "families": {
+    "initialization": {
+      "enabled": false,
+      "candidates": [
+        {
+          "family": "gaussian",
+          "origin": "outer_training_exp09_single_encoding_winner"
+        },
+        {
+          "family": "beta_standardized",
+          "alpha": 2,
+          "beta": 5,
+          "mean": 0,
+          "std": "inherit_exp09"
+        },
+        {
+          "family": "gaussian",
+          "mean": 0,
+          "std": "same_as_beta"
+        }
+      ],
+      "identity_blocks": "DEFERRED_CHANGES_ANSATZ"
+    },
+    "optimizer": {
+      "enabled": false,
+      "candidates": [
+        {
+          "name": "adam",
+          "lr": "inherit_exp09"
+        },
+        {
+          "name": "cobyla",
+          "rhobeg": 0.1,
+          "tol": 0.0001,
+          "max_objective_calls": 1200
+        },
+        {
+          "name": "spsa",
+          "a": 0.05,
+          "c": 0.1,
+          "alpha": 0.602,
+          "gamma": 0.101,
+          "A": 10,
+          "max_objective_calls": 1200
+        }
+      ],
+      "max_updates": 300
+    },
+    "topology": {
+      "enabled": false,
+      "candidates": [
+        "strong_default",
+        "linear_cnot"
+      ],
+      "rotation": "Rot(phi,theta,omega)",
+      "entangler": "CNOT"
+    },
+    "encoding": {
+      "enabled": false,
+      "candidates": [
+        "RY",
+        "RX",
+        "IQP"
+      ],
+      "iqp": "H all, RZ(2*x_i), IsingZZ(2*x_i*x_j) for all i<j; x is angular PCA input divided by pi"
+    },
+    "combination": {
+      "enabled": false,
+      "candidates": [],
+      "reason": "Requires reviewed individual screening evidence"
+    }
+  },
+  "seeds": [
+    1,
+    42,
+    123
+  ],
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "max_epochs": 300,
+  "patience": 30,
+  "checkpoint_every": 5,
+  "hyperband": {
+    "enabled": false,
+    "reason": "Requires complete comparable budget validation traces"
+  },
+  "resources": {
+    "cpus": 4,
+    "memory_gb": 16,
+    "wall_seconds": 14400,
+    "safety_seconds": 300,
+    "concurrency": 8
+  }
+}

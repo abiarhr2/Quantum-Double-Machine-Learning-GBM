@@ -1,0 +1,9 @@
+__pycache__/
+.local-deps/
+.venv/
+checkpoints/*
+!checkpoints/.gitkeep
+results/*
+!results/.gitkeep
+logs/*
+!logs/.gitkeep

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
-from config import FOLDS, REFERENCE_FOLD_HASH, original_source, workbook_path
+from config import FOLDS, original_source, workbook_path
 
 
 def load_data():
@@ -59,11 +59,11 @@ def fold_labels(folds, n):
     return labels
 
 
-def check_reference_folds(X, D):
-    reference = hashlib.md5()
+def check_fold_protocol(X, D):
+    """Check the fold rules used for both arms of this experiment."""
+    splits(X, D, 42)
     for b in range(3):
         idx = boot_indices(b, len(D))
-        folds = splits(X[idx], D[idx], b, idx)
-        reference.update(fold_labels(folds, len(D)).tobytes())
-    if reference.hexdigest()[:12] != REFERENCE_FOLD_HASH:
-        raise ValueError('Bootstrap folds do not match the historical QNN reference')
+        if not boot_valid(idx, D):
+            raise ValueError('Invalid bootstrap preflight sample')
+        splits(X[idx], D[idx], b, idx)

@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 
 from bootstrap_qnn_augmented import iteration_keys, load_selection, record_path, validate_result
-from config import BOOTSTRAPS, METHODS, run_directory
-from data_utils import check_reference_folds, load_data
+from config import RUN_NAME, BOOTSTRAPS, METHODS, run_directory
+from data_utils import check_fold_protocol, load_data
 from storage import checked, exclusive, experiment_identity
 
 
@@ -82,14 +82,14 @@ def figures(out, selection, boot, summary):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--run', default='main')
+    parser.add_argument('--run', default=RUN_NAME)
     parser.add_argument('--iterations', type=int, default=BOOTSTRAPS)
     args = parser.parse_args()
     if not 2 <= args.iterations <= BOOTSTRAPS:
         parser.error('At least two bootstrap iterations are required')
     out = run_directory(args.run)
     X, Y, D, patient_hash = load_data()
-    check_reference_folds(X, D)
+    check_fold_protocol(X, D)
     identity = experiment_identity(X, Y, D, patient_hash)
     _, selection, cases = load_selection(out, identity)
     rows = []

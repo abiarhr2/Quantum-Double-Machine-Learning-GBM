@@ -50,7 +50,7 @@ The coefficient, standard error, and p-value are used for sensitivity analysis, 
 
 ## 4. Experiment 01: MLP Configuration Screening
 
-**Python file:** `01_MLP_Hidden_Neuron_Selection.py`
+**Python file:** `01_Preliminary_MLP_neuron_selection.py`
 
 ### Purpose
 
@@ -73,14 +73,11 @@ This version specifies 50 DML evaluations.
 
 ### Associated CSV results
 
-- `01_MLP_Neuron_Selection_Detail.csv`
-- `01_MLP_Neuron_Selection_Summary.csv`
+No saved CSV comes from this script.
 
-**Important discrepancy:** The CSV files contain 1,350 evaluations across 45 configurations, not the 50 evaluations specified in the supplied Python script.
+The CSV files formerly named `01_MLP_Neuron_Selection_*.csv` were produced by the Experiment 02 alpha-optimization script, run with its wider grid (the grid left commented in that script): hidden sizes 4, 8, 12, 16, 32 × alpha 0.01, 0.1, 1, 10 × early stopping on/off, plus 4 logistic regressions and the prevalence baseline. That is 45 configurations × 30 seeds = 1,350 evaluations, which matches the files exactly. They were renamed `02_MLP_Alpha_Wide_Grid_Detail.csv` and `02_MLP_Alpha_Wide_Grid_Summary.csv` on 2026-12-01.
 
-The CSV results therefore come from a broader configuration search or a different version of the script. Their exact generating code has not yet been identified.
-
-### Essential results from the CSV
+### Essential results from the wide-grid CSV
 
 | Metric | Result |
 |---|---|
@@ -97,11 +94,11 @@ The CSV results therefore come from a broader configuration search or a differen
 
 **Finding:** Among the 45 configurations recorded in this CSV, the best mean combined log-loss was obtained using 32 hidden neurons, alpha = 10, and early stopping disabled.
 
-This result cannot be attributed to the exact File 01 code supplied above without finding the version that generated the CSV.
+This result comes from the wide-grid run of the Experiment 02 script, not from the hidden-size script above.
 
 ## 5. Experiment 02: Extended MLP Hyperparameter Optimization
 
-**Python file:** `02_MLP_Hyperparameter_Optimization.py`
+**Python file:** `02 Extended MLP optimization.py`
 
 ### Purpose
 
@@ -272,11 +269,11 @@ These are results of the later bootstrap analysis, not the two optimization scri
 ```text
 MLP_Optimization/
 |
-|-- 01_MLP_Hidden_Neuron_Selection.py
-|-- 01_MLP_Neuron_Selection_Detail.csv
-|-- 01_MLP_Neuron_Selection_Summary.csv
+|-- 01_Preliminary_MLP_neuron_selection.py
 |
-|-- 02_MLP_Hyperparameter_Optimization.py
+|-- 02 Extended MLP optimization.py
+|-- 02_MLP_Alpha_Wide_Grid_Detail.csv
+|-- 02_MLP_Alpha_Wide_Grid_Summary.csv
 |-- 02_MLP_Hyperparameter_Optimization_Detail.csv
 |-- 02_MLP_Hyperparameter_Optimization_Summary.csv
 |

@@ -3,7 +3,7 @@
 #SBATCH --array=0-199%8
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=8G
-#SBATCH --time=24:00:00
+#SBATCH --time=04:00:00
 #SBATCH --requeue
 #SBATCH --signal=B:USR1@180
 #SBATCH --output=logs/bootstrap_%A_%a.out

@@ -1,7 +1,10 @@
 """Fixed conditional-Gaussian BN: D -> Y; (D,Y) -> X, with dense X ordering."""
 import numpy as np
 
-from config import BN_COVARIANCE_SHRINKAGE
+if __package__:
+    from .config import BN_COVARIANCE_SHRINKAGE
+else:
+    from config import BN_COVARIANCE_SHRINKAGE
 
 
 def generate(X, Y, D, count, seed):

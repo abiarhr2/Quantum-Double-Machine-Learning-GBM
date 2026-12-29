@@ -9,13 +9,16 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
+from sklearn.decomposition import PCA
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 import augmentation_bn
 from augmentation_seq import generate as seq
 import bootstrap_qnn_augmented
 from bootstrap_qnn_augmented import evaluate_bootstrap, iteration_keys, validate_result
 from config import ORIGINAL_DIR, ORIGINAL_NAME, PROJECT, original_source, planned_cases, synthetic_count, workbook_path
-from data_utils import boot_indices, check_reference_folds, digest, load_data, splits
+from data_utils import boot_indices, check_fold_protocol, digest, load_data, splits
 import qnn_dml
 import select_augmentation
 from select_augmentation import choose
@@ -70,6 +73,10 @@ class ExperimentTests(unittest.TestCase):
         Xte = self.X[te] + 10_000
         n = synthetic_count(len(tr), 25)
         seen = []
+        projection = make_pipeline(
+            StandardScaler(), PCA(n_components=4, svd_solver="full"),
+            MinMaxScaler(feature_range=(-np.pi, np.pi), clip=True),
+        ).fit(Xtr)
 
         def generate(real, y, d, count, seed):
             np.testing.assert_array_equal(real, Xtr)
@@ -79,10 +86,11 @@ class ExperimentTests(unittest.TestCase):
             return real[:n], np.ones(n, dtype=int), np.zeros(n, dtype=int), 0.0
 
         def fit(train, target, test, seed):
-            self.assertEqual(train.shape, (len(tr) + n, 12))
-            self.assertEqual(test.shape, (len(te), 12))
+            self.assertEqual(train.shape, (len(tr) + n, 4))
+            self.assertEqual(test.shape, (len(te), 4))
             self.assertEqual(seed, 42)
-            self.assertTrue((test > np.pi).all())
+            np.testing.assert_allclose(train, projection.transform(np.r_[Xtr, Xtr[:n]]))
+            np.testing.assert_allclose(test, projection.transform(Xte))
             seen.append(target.copy())
             return np.full(len(te), 0.5)
 
@@ -94,8 +102,8 @@ class ExperimentTests(unittest.TestCase):
         np.testing.assert_array_equal(seen[0], np.r_[Ytr, np.ones(n)])
         np.testing.assert_array_equal(seen[1], np.r_[Dtr, np.zeros(n)])
 
-    def test_bootstrap_indices_folds_and_historical_reference(self):
-        check_reference_folds(self.X, self.D)
+    def test_bootstrap_indices_and_shared_fold_protocol(self):
+        check_fold_protocol(self.X, self.D)
         hashes = {0: '50869cc64b3d', 1: '3192b7cf38fa', 17: 'f2c532e990bf',
                   100: 'f991475b002e', 349: '69bdc97bf502', 999: '42ab1dbc7278'}
         for b, expected in hashes.items():

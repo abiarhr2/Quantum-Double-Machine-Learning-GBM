@@ -1,4 +1,28 @@
 QNN + PCA: Configuration Selection and DML Bootstrap
+
+Regenerate the final report from the DICO results
+------------------------------------------------
+
+From this experiment directory in Windows PowerShell, use Python 3.10 or newer:
+
+```powershell
+python -m pip install "numpy>=1.22" "Pillow>=10.1"
+python generate_final_report.py
+```
+
+Keep `results/selection/` (selected.json, ranking.csv, configurations.csv and
+the configuration JSONs) and `results/bootstrap/` (identity.json and the 1,000
+iteration JSONs) in place. The command writes six files to `results/final_report/`
+without running training, preprocessing or bootstrap estimation. Audit errors
+produce a nonzero exit code; the summary JSON lists missing iteration filenames
+to retrieve from DICO. The report checks saved data identities against one
+another and verifies the deterministic resampling hashes without opening the
+patient workbook.
+
+The archived run compared 4, 6, 8 and 12 PCA components at a fixed depth of
+three layers (seed 42). The older nine-configuration description below is
+historical; see the generated report for the verified workflow and results.
+
 Goal
 Evaluate whether Principal Component Analysis (PCA) can reduce the number of input features and qubits while retaining useful predictive performance for the QNN nuisance models in Double Machine Learning (DML).
 
