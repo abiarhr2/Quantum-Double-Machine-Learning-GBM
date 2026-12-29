@@ -1,0 +1,49 @@
+{
+  "run": "exp10_research",
+  "phase": "screen",
+  "source": "DICO terminal output from the finalized screening summary",
+  "metric": "Mean pooled inner-validation log loss across tumor subtype and edema and three seeds. Lower is better.",
+  "evaluation_scope": "Real-data architecture screening. These scores were used for model selection within each outer fold.",
+  "qnn_settings_shared_across_folds": {
+    "model": "pca",
+    "encoding": "IQP_NO_ZZ",
+    "layers": 4,
+    "topology": "strong_default",
+    "optimizer": "adam",
+    "initialization": "gaussian",
+    "init_mean": 0.0,
+    "std": 0.1,
+    "layerwise": false
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "mlp": {"log_loss": 0.4277, "width": 32, "activation": "relu", "alpha": 1.0, "lr": 0.01},
+      "qnn": {"log_loss": 0.4474, "lr": 0.1}
+    },
+    {
+      "fold": 2,
+      "mlp": {"log_loss": 0.4376, "width": 32, "activation": "relu", "alpha": 1.0, "lr": 0.001},
+      "qnn": {"log_loss": 0.4289, "lr": 0.05, "rotation": "ry"}
+    },
+    {
+      "fold": 3,
+      "mlp": {"log_loss": 0.4517, "width": 32, "activation": "tanh", "alpha": 1.0, "lr": 0.001},
+      "qnn": {"log_loss": 0.4655, "lr": 0.1}
+    },
+    {
+      "fold": 4,
+      "mlp": {"log_loss": 0.4751, "width": 8, "activation": "tanh", "alpha": 1.0, "lr": 0.05},
+      "qnn": {"log_loss": 0.4794, "lr": 0.02}
+    },
+    {
+      "fold": 5,
+      "mlp": {"log_loss": 0.4327, "width": 32, "activation": "relu", "alpha": 1.0, "lr": 0.02},
+      "qnn": {"log_loss": 0.4367, "lr": 0.1}
+    }
+  ],
+  "summary_from_reported_scores": {
+    "mean_log_loss": {"mlp": 0.44496, "qnn": 0.45158},
+    "folds_with_lower_log_loss": {"mlp": 4, "qnn": 1}
+  }
+}
