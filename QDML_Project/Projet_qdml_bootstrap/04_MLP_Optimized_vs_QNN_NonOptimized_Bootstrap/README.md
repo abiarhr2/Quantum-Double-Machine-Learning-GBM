@@ -9,7 +9,7 @@ The objective is to estimate the association between edema and tumor type and ev
 
 Both models use the same dataset, radiomic features, cross-fitting methodology, and bootstrap samples.
 
-**Important:** The MLP uses previously selected hyperparameters. The QNN uses its original configuration, not the optimized configuration from the QNN hyperparameter search.
+The MLP uses the previously selected hyperparameters. The QNN uses the original configuration.
 
 ## 2. Dataset
 

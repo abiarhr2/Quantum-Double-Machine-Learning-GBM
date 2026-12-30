@@ -41,4 +41,7 @@ These timings cover the held-out evaluation of the real-only and fold-specific s
 | Simulated QNN | Real only | 40.27 s | 20 min 37 s | 2.77 ms |
 | Simulated QNN | Selected augmentation | 77.21 s | 38 min 2 s | 2.71 ms |
 
-For implementation and execution details, see the [Experiment 10 runbook](QDML_Project/10_Paper_Guided_QNN_Optimization/README.md) and the [feature-comparison runbook](QDML_Project/10_Paper_Guided_QNN_Optimization/feature_comparison/README.md).
+## Runbooks
+
+- [Experiment 10](QDML_Project/10_Paper_Guided_QNN_Optimization/README.md)
+- [Feature comparison](QDML_Project/10_Paper_Guided_QNN_Optimization/feature_comparison/README.md)

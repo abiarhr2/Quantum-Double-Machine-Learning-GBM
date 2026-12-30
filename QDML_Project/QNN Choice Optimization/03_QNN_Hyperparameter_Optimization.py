@@ -471,7 +471,7 @@ def make_reports(ctx):
     rk = pd.concat([ok.assign(rank=range(1, len(ok) + 1)), bad], ignore_index=True)
     pd.concat([rk, base], ignore_index=True).to_csv(path(ctx, "qnn_configuration_ranking.csv"), index=False)
 
-    # ---------------- best configuration ----------------
+    # best configuration
     best = None
     if len(ok):
         best = ok.iloc[0]
@@ -550,7 +550,7 @@ def make_reports(ctx):
     open(path(ctx, "optimization_summary.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     json.dump(js, open(path(ctx, "best_qnn_config.json"), "w"), indent=2)
 
-    # ---------------- figures ----------------
+    # figures
     top = ok.head(8)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     for ax, t, ttl in zip(axes, ("g", "m"), ("g(X): tumor type", "m(X): edema")):

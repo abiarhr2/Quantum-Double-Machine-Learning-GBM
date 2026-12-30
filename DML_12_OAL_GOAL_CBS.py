@@ -30,9 +30,7 @@ N_FOLDS = 5
 PROPENSITY_CLIP = 0.01   # clip m_hat away from {0,1} for numerical stability
 #Je force les probabilités prédites à rester comprises entre 1 % et 99 %.
 
-# --------------------------------------------------------------------------- 
 # 0. >>> Les 12 variables 
-# --------------------------------------------------------------------------- 
 SELECTED_RADIO = [
     "original_shape_MajorAxis",
     "original_shape_Sphericity",
@@ -49,9 +47,7 @@ SELECTED_RADIO = [
 ]
 assert len(SELECTED_RADIO) == 12, "SELECTED_RADIO doit contenir exactement 12 variables"
 
-# --------------------------------------------------------------------------- 
 # 1. Données 
-# --------------------------------------------------------------------------- 
 df = pd.read_excel("data/GBM_GBS.xlsx", header=3)
 df.columns = df.columns.str.strip()                      # évite les pièges "Age " vs "Age"
 df = df.dropna(subset=["name"]).dropna(axis=1, how="all").reset_index(drop=True)
@@ -78,9 +74,7 @@ print(f"n = {n} | p = {X.shape[1]} (dont {len(SELECTED_RADIO)} variables radiomi
 print(f"traitement : {D.sum()} avec œdème / {n - D.sum()} sans œdème")
 
 
-# --------------------------------------------------------------------------- 
 # 2. Fonction DML réutilisable (partially linear regression model)
-# --------------------------------------------------------------------------- 
 def fit_dml_plr(Xs, Y, D, n_folds=N_FOLDS, seed=RANDOM_STATE, clip=PROPENSITY_CLIP):
     """Cross-fitting + estimation orthogonalisée pour un modèle DML-PLR.
 
@@ -130,9 +124,7 @@ def fit_dml_plr(Xs, Y, D, n_folds=N_FOLDS, seed=RANDOM_STATE, clip=PROPENSITY_CL
     }
 
 
-# --------------------------------------------------------------------------- 
 # 3. Estimation principale 
-# --------------------------------------------------------------------------- 
 res = fit_dml_plr(Xs, Y, D)
 
 print("\n=== DML (partially linear model) sur 12 variables ===")
@@ -144,9 +136,7 @@ print(f"IC 95%  : [{res['ci'][0]:.4f}, {res['ci'][1]:.4f}]")
 print(f"m_hat range : {res['m_hat'].min():.3f}-{res['m_hat'].max():.3f}")
 print(f"g_hat range : {res['g_hat'].min():.3f}-{res['g_hat'].max():.3f}")
 
-# --------------------------------------------------------------------------- 
 # 4. Contrôle de stabilité : plusieurs graines de découpage en folds 
-# --------------------------------------------------------------------------- 
 print("\n=== Stabilité sur plusieurs graines (cross-fitting) ===")
 for rs in [1, 42, 123]:
     r = fit_dml_plr(Xs, Y, D, seed=rs)

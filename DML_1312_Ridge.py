@@ -28,9 +28,7 @@ from scipy.stats import norm
 RANDOM_STATE = 42
 N_FOLDS = 5
 
-# ---------------------------------------------------------------------------
 # 1. Données (identique au Modèle 1)
-# ---------------------------------------------------------------------------
 df = pd.read_excel("data/GBM_GBS.xlsx", header=3)
 df = df.dropna(subset=["name"]).dropna(axis=1, how="all").reset_index(drop=True)
 df["Y"] = df["name"].astype(str).str.endswith("GSM").astype(int)
@@ -52,7 +50,6 @@ n = len(Y)
 
 print(f"n = {n} | p = {X.shape[1]} | traitement : {D.sum()} avec œdème / {n - D.sum()} sans")
 
-# ---------------------------------------------------------------------------
 # 2. Cross-fitting avec nuisance RIDGE (L2) — au lieu du Lasso (L1)
 
 # Le cross-fitting est utilisé pour éviter le surapprentissage des modèles
@@ -64,7 +61,6 @@ print(f"n = {n} | p = {X.shape[1]} | traitement : {D.sum()} avec œdème / {n - 
 # Ainsi, chaque patient reçoit une prédiction provenant d'un modèle qui n'a
 # jamais été entraîné sur lui, ce qui limite le risque de mémorisation des
 # données et améliore la validité de l'estimation.
-# ---------------------------------------------------------------------------
 skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=RANDOM_STATE)
 g_hat = np.zeros(n)
 m_hat = np.zeros(n)
@@ -84,9 +80,7 @@ for train_idx, test_idx in skf.split(Xs, Y):
 
 #
 
-# ---------------------------------------------------------------------------
 # 3-4. Orthogonalisation + estimation finale (identique au Modèle 1)
-# ---------------------------------------------------------------------------
 Y_res = Y - g_hat
 D_res = D - m_hat
 

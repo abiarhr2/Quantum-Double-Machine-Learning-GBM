@@ -31,9 +31,7 @@ from scipy.stats import norm
 RANDOM_STATE = 42
 N_FOLDS = 5
 
-# ---------------------------------------------------------------------------
 # 1. Données
-# ---------------------------------------------------------------------------
 df = pd.read_excel("data/GBM_GBS.xlsx", header=3)
 df = df.dropna(subset=["name"]).dropna(axis=1, how="all").reset_index(drop=True)
 df["Y"] = df["name"].astype(str).str.endswith("GSM").astype(int)
@@ -69,9 +67,7 @@ n = len(Y)
 print(f"n = {n} | p = {X.shape[1]} (contre 1312 dans les Modèles 1 et 2)")
 print(f"traitement : {D.sum()} avec œdème / {n - D.sum()} sans œdème")
 
-# ---------------------------------------------------------------------------
 # 2. Cross-fitting (L2 léger, car p << n : pas besoin de forte régularisation)
-# ---------------------------------------------------------------------------
 skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=RANDOM_STATE)
 g_hat = np.zeros(n)
 m_hat = np.zeros(n)
@@ -89,9 +85,7 @@ for train_idx, test_idx in skf.split(Xs, Y):
     model_d.fit(Xtr, D[train_idx])
     m_hat[test_idx] = model_d.predict_proba(Xte)[:, 1]
 
-# ---------------------------------------------------------------------------
 # 3-4. Orthogonalisation + estimation finale
-# ---------------------------------------------------------------------------
 Y_res = Y - g_hat
 D_res = D - m_hat
 
@@ -113,10 +107,8 @@ print(f"IC 95%  : [{ci[0]:.4f}, {ci[1]:.4f}]")
 print(f"m_hat range : {m_hat.min():.3f}-{m_hat.max():.3f}")
 print(f"g_hat range : {g_hat.min():.3f}-{g_hat.max():.3f}")
 
-# ---------------------------------------------------------------------------
 # 5. Contrôle de stabilité : plusieurs graines de découpage en folds
 #    (à comparer avec l'instabilité observée dans les Modèles 1 et 2)
-# ---------------------------------------------------------------------------
 print("\n=== Stabilité sur plusieurs graines (cross-fitting) ===")
 for rs in [1, 42, 123]:
     skf2 = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=rs)

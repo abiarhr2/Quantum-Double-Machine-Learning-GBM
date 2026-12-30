@@ -68,9 +68,7 @@ df["D"] = (
     df["Edema"] == "Y"
 ).astype(int)
 
-# ------------------------------------------------------------------
 # 2. CONSTRUCTION DES COVARIABLES
-# ------------------------------------------------------------------
 
 clinical_cat = ["Sex", "Localization", "Necrosis"]
 
@@ -111,9 +109,7 @@ X = pd.concat( # On rassemble horizontalement : X = âge + données cliniques + 
 Y = df["Y"].values # récuperation du resulats
 D = df["D"].values # récupèration du traitement
 
-# ------------------------------------------------------------------
 # 3. STANDARDISATION
-# ------------------------------------------------------------------
 
 Xs = StandardScaler().fit_transform(X) #calcule moyenne et écart type de chaque colonne et utilise ces valeurs pour standardiser le X
 
@@ -130,9 +126,7 @@ print(f"GBM : {(Y == 0).sum()}")
 print(f"Oedème oui : {D.sum()}")
 print(f"Oedème non : {(D == 0).sum()}")
 
-# ------------------------------------------------------------------
 # 4. CROSS-FITTING: séparer plusieurs fois les patients en un groupe d'entrainement et un groupe de test
-# ------------------------------------------------------------------
 
 g_hat = np.zeros(n) # la prédiction du modèle associé à Y
 m_hat = np.zeros(n) # la prédiction du modèle associé à D
@@ -155,9 +149,7 @@ for train_idx, test_idx in skf.split(Xs, Y):
     Xtr = Xs[train_idx] #données pour entrainement
     Xte = Xs[test_idx]  #données pour test
 
-    # --------------------------------------------------------------
     # g(X) = E[Y|X]
-    # --------------------------------------------------------------
 
     model_y = LogisticRegressionCV(
         penalty="l1", #LASSO
@@ -178,9 +170,7 @@ for train_idx, test_idx in skf.split(Xs, Y):
         model_y.predict_proba(Xte)[:, 1] #prend les patients qu'il n'a pas utilisés pour son entraînement et calcule leur probabilité d'appartenir à la classe 1
     )
 
-    # --------------------------------------------------------------
     # m(X) = E[D|X] : Modèle cherche à prédire D (le tratement) à partir de X
-    # --------------------------------------------------------------
 
     model_d = LogisticRegressionCV(
         penalty="l1", #LASSO
@@ -201,16 +191,12 @@ for train_idx, test_idx in skf.split(Xs, Y):
         model_d.predict_proba(Xte)[:, 1] #prend les patients qu'il n'a pas utilisés pour son entraînement et calcule leur probabilité d'avoir l oedeme
     )
 
-# ------------------------------------------------------------------
 # 5. ORTHOGONALISATION: Retirer de Y et de D ce qui est expliqué par X, puis mesurer la relation entre ce qu'il reste
-# ------------------------------------------------------------------
 
 Y_res = Y - g_hat
 D_res = D - m_hat
 
-# ------------------------------------------------------------------
 # 6. ESTIMATION DML: 
-# ------------------------------------------------------------------
 
 theta = np.sum(D_res * Y_res) / np.sum(D_res ** 2) #^ mesure l'effet de D sur Y après avoir retiré l'effet des variables de contrôle.
 
@@ -243,9 +229,7 @@ pval = 2 * (1 - norm.cdf(abs(z)))
 ci_low = theta - 1.96 * se
 ci_high = theta + 1.96 * se
 
-# ------------------------------------------------------------------
 # 7. RESULTATS
-# ------------------------------------------------------------------
 
 print("\n")
 print("=" * 60)

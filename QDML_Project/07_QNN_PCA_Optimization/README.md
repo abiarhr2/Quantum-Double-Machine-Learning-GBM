@@ -76,7 +76,7 @@ The bootstrap script:
 8. Launches compare_qnn_pca.py after all 1,000 iteration files exist.
 Each iteration has an exclusive .lock file to reduce duplicate work across parallel jobs. A lock left after a crashed job may require manual investigation before restarting that iteration.
 
-Important: The existence of 1,000 files does not mean 1,000 valid estimates. Validity and numerical failures must be checked in the saved results.
+The saved results record the number of valid estimates and any numerical failures.
 Running the experiment
 Replace the two placeholders below with the actual filenames in your project.
 # 1. Configuration search
