@@ -76,9 +76,7 @@ def summarize(thetas):   # identique à QDML_Bootstrap_paired.py
             "p_boot": min(1.0, 2 * min(p_low, p_high)),
             "B_valides": len(thetas)}
 
-# ===========================
 # 1. Chargement
-# ===========================
 print("=== Chargement ===")
 old = load_boot(args.prev_dir, ["NN", "QNN"])
 if old is None:
@@ -100,9 +98,7 @@ if "erreur" in new and new["erreur"].fillna("").astype(str).str.len().gt(0).any(
     errs = new.loc[new["erreur"].fillna("").astype(str).str.len() > 0, "erreur"]
     flag(f"QNN_OPT : {len(errs)} itérations écartées, ex. b={errs.index[0]} : {errs.iloc[0]}")
 
-# ===========================
 # 2. Vérification de l'appariement
-# ===========================
 print("\n=== Appariement par b ===")
 paired_ok = len(new) > 0
 cfg_path = os.path.join(args.new_dir, "config_QNN_OPT.json")
@@ -137,9 +133,7 @@ if len(new):
 common = boot.dropna(subset=MODELS if paired_ok else ["NN", "QNN"])
 print(f"  itérations valides communes : {len(common)}")
 
-# ===========================
 # 3. Inférence analytique (données originales)
-# ===========================
 orig = []
 for path in (os.path.join(args.prev_dir, "resultats_originaux.csv"),
              os.path.join(args.new_dir, "resultats_originaux_QNN_OPT.csv")):
@@ -177,9 +171,7 @@ print(table.round(4).to_string())
 print("Temps par itération : non enregistré dans l'ancien bootstrap (NN, QNN).")
 table.round(6).to_csv(os.path.join(args.out_dir, "comparaison_modeles.csv"))
 
-# ===========================
 # 4. Différences appariées (bootstrap uniquement : pas de SE analytique de la différence)
-# ===========================
 drows = {}
 for a, b in DIFFS:
     if "QNN_OPT" in (a, b) and not paired_ok:
@@ -197,9 +189,7 @@ if len(dtable):
     dtable.round(6).to_csv(os.path.join(args.out_dir, "differences_appariees.csv"))
 common.to_csv(os.path.join(args.out_dir, "thetas_apparies.csv"))
 
-# ===========================
 # 5. Figures
-# ===========================
 avail = [m for m in MODELS if boot[m].notna().sum() >= 2]
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
                      "grid.alpha": 0.25, "grid.linewidth": 0.6})

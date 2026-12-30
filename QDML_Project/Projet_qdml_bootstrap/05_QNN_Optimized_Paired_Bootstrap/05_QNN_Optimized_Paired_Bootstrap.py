@@ -38,9 +38,7 @@ from sklearn.impute import SimpleImputer
 import pennylane as qml
 from pennylane import numpy as pnp
 
-# ===========================
 # Paramètres (identiques à QDML_Bootstrap_paired.py)
-# ===========================
 RANDOM_STATE = 42
 N_FOLDS = 5
 PROPENSITY_CLIP = 0.01
@@ -67,16 +65,13 @@ parser.add_argument("--out-dir", default="resultats_bootstrap_QNN_OPT",
 args = parser.parse_args()
 
 OUT_DIR = args.out_dir
-# ne jamais écrire dans les anciens dossiers de résultats
 for protected in (PREV_DIR, "resultats_bootstrap"):
     if os.path.abspath(OUT_DIR) == os.path.abspath(protected):
         raise SystemExit(f"--out-dir ne peut pas être {protected} (résultats existants protégés)")
 if not 0 <= args.start < args.end:
     raise SystemExit("Il faut 0 <= --start < --end")
 
-# ===========================
 # Les 12 variables radiomiques
-# ===========================
 SELECTED_RADIO = [
     "original_shape_MajorAxis", "original_shape_Sphericity",
     "original_glcm_JointEntropy", "original_glcm_MaximumProbability",
@@ -88,9 +83,7 @@ SELECTED_RADIO = [
 ]
 assert len(SELECTED_RADIO) == 12, "SELECTED_RADIO doit contenir exactement 12 variables"
 
-# ===========================
 # 1. Données (inchangé)
-# ===========================
 df = pd.read_excel(DATA_PATH, header=3)
 df.columns = df.columns.str.strip()
 df = df.dropna(subset=["name"]).dropna(axis=1, how="all").reset_index(drop=True)
@@ -111,9 +104,7 @@ n = len(Y)
 print(f"n = {n} | p = {X.shape[1]}")
 print(f"traitement : {D.sum()} avec oedème / {n - D.sum()} sans oedème\n")
 
-# ===========================
 # 2. Modèle de nuisance quantique optimisé
-# ===========================
 N_QUBITS = X.shape[1]      # 12 qubits (un par variable)
 
 _dev = qml.device("lightning.qubit", wires=N_QUBITS)
@@ -156,9 +147,7 @@ def quantum_nn_fit_predict(Xtr, ytr, Xte, seed=RANDOM_STATE):
         raise FloatingPointError("prédictions QNN non finies")
     return preds
 
-# ===========================
 # 3. DML générique
-# ===========================
 def run_dml(nuisance_fit_predict, Xs, Y, D, n_folds=N_FOLDS, SEED=RANDOM_STATE,
             clip=PROPENSITY_CLIP, label="", groups=None, verbose=True):
     n = len(Y)
@@ -207,9 +196,7 @@ def run_dml(nuisance_fit_predict, Xs, Y, D, n_folds=N_FOLDS, SEED=RANDOM_STATE,
 
     return {"theta": theta, "se": se, "z": z, "pval": pval, "ci": ci}
 
-# ===========================
 # Échantillon bootstrap b (identique à l'ancien script) et règle de validité
-# ===========================
 def boot_indices(b, n=n, seed=BOOT_SEED):
     return np.random.RandomState(seed + b).choice(n, size=n, replace=True)
 
@@ -255,9 +242,7 @@ UNPAIRED_MSG = (f"plis bootstrap différents de ceux du MLP existant (empreinte 
                 f"scikit-learn {sklearn.__version__}, il faut scikit-learn >= 1.8 "
                 "(pip install 'scikit-learn>=1.8')")
 
-# ===========================
 # --check : vérifications sans entraînement
-# ===========================
 if args.check:
     problems = []
     print("=== Vérifications ===")
@@ -316,9 +301,7 @@ if not os.path.exists(cfg_path):   # écriture atomique (plusieurs tâches SLURM
 elif json.load(open(cfg_path)).get("fold_hash") != FOLD_HASH:
     raise SystemExit(f"ARRÊT : {cfg_path} a été produit avec d'autres plis ; utiliser un autre --out-dir")
 
-# ===========================
 # 4. Estimation sur les données originales (QNN_OPT seulement, jamais écrasée)
-# ===========================
 ORIG_PATH = os.path.join(OUT_DIR, "resultats_originaux_QNN_OPT.csv")
 
 if not args.skip_original:
@@ -334,9 +317,7 @@ if not args.skip_original:
         save_csv([{"Modèle": MODEL, "theta": r["theta"], "SE": r["se"], "p-value": r["pval"],
                    "IC_low": r["ci"][0], "IC_high": r["ci"][1], "temps_s": dt}], ORIG_PATH)
 
-# ===========================
 # 5. Bootstrap (mêmes échantillons et plis que l'ancien bootstrap apparié)
-# ===========================
 def qnn_bootstrap(Xs, Y, D, start, end, seed=BOOT_SEED, n_folds=N_FOLDS):
     """Itérations start..end-1, sauvegarde à chaque itération, reprise automatique."""
     path = os.path.join(OUT_DIR, f"boot_{start}_{end}.csv")

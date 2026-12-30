@@ -38,9 +38,7 @@ import matplotlib.pyplot as plt
 import pennylane as qml
 from pennylane import numpy as pnp
 
-# ===========================
 # Paramètres
-# ===========================
 RANDOM_STATE = 42
 N_FOLDS = 5
 PROPENSITY_CLIP = 0.01
@@ -62,9 +60,7 @@ parser.add_argument("--analyse-only", action="store_true",
                     help="ne lance aucun calcul, fusionne les fichiers et analyse")
 args = parser.parse_args()
 
-# ===========================
 # Les 12 variables radiomiques
-# ===========================
 SELECTED_RADIO = [
     "original_shape_MajorAxis", "original_shape_Sphericity",
     "original_glcm_JointEntropy", "original_glcm_MaximumProbability",
@@ -76,9 +72,7 @@ SELECTED_RADIO = [
 ]
 assert len(SELECTED_RADIO) == 12, "SELECTED_RADIO doit contenir exactement 12 variables"
 
-# ===========================
 # 1. Données
-# ===========================
 df = pd.read_excel("data/GBM_GBS.xlsx", header=3)
 df.columns = df.columns.str.strip()
 df = df.dropna(subset=["name"]).dropna(axis=1, how="all").reset_index(drop=True)
@@ -105,9 +99,7 @@ n = len(Y)
 print(f"n = {n} | p = {X.shape[1]}")
 print(f"traitement : {D.sum()} avec oedème / {n - D.sum()} sans oedème\n")
 
-# ===========================
 # 2. Modèle de nuisance classique : MLP
-# ===========================
 def classical_nn_fit_predict(Xtr, ytr, Xte, seed=RANDOM_STATE):
     # Pipeline : le StandardScaler est ajusté sur Xtr seulement (pas de fuite),
     #           puis appliqué à Xte. early_stopping désactivé (instable avec 22 patients sans oedème).
@@ -125,9 +117,7 @@ def classical_nn_fit_predict(Xtr, ytr, Xte, seed=RANDOM_STATE):
     clf.fit(Xtr, ytr)
     return clf.predict_proba(Xte)[:, 1]
 
-# ===========================
 # 3. Modèle de nuisance quantique : QNN
-# ===========================
 N_QUBITS = X.shape[1]      # 12 qubits (un par variable)
 N_LAYERS = 1
 QNN_EPOCHS = 40
@@ -165,9 +155,7 @@ def quantum_nn_fit_predict(Xtr, ytr, Xte, seed=RANDOM_STATE):
 
     return np.array(_quantum_predict_proba(weights, Xte_q))
 
-# ===========================
 # 4. DML générique
-# ===========================
 # paramètre `groups` : dans un échantillon bootstrap, les copies d'un même patient
 #           restent dans le même pli (évite la fuite de données)
 # n = len(Y) local ; paramètre verbose
@@ -209,9 +197,7 @@ def run_dml(nuisance_fit_predict, Xs, Y, D, n_folds=N_FOLDS, SEED=RANDOM_STATE,
 
 MODELS = {"NN": classical_nn_fit_predict, "QNN": quantum_nn_fit_predict}
 
-# ===========================
 # 5. Estimation sur les données originales (point de référence)
-# ===========================
 ORIG_PATH = os.path.join(OUT_DIR, "resultats_originaux.csv")
 
 if not args.analyse_only and not args.skip_original:
@@ -227,9 +213,7 @@ if not args.analyse_only and not args.skip_original:
                      "IC_low": r["ci"][0], "IC_high": r["ci"][1], "temps_s": dt})
     pd.DataFrame(rows).set_index("Modèle").round(4).to_csv(ORIG_PATH)
 
-# ===========================
 # 6. Bootstrap complet apparié (NN et QNN sur les mêmes échantillons)
-# ===========================
 def paired_bootstrap(models, Xs, Y, D, start, end, seed=BOOT_SEED, n_folds=N_FOLDS):
     """Itérations start..end-1. Reprend automatiquement après une interruption."""
     path = os.path.join(OUT_DIR, f"boot_{start}_{end}.csv")
@@ -268,9 +252,7 @@ if not args.analyse_only:
     print(f"\n=== Bootstrap complet apparié : itérations {args.start} à {args.end - 1} ===")
     paired_bootstrap(MODELS, Xs, Y, D, args.start, args.end)
 
-# ===========================
 # 7. Analyse : fusion des fichiers, SE, IC percentile, p-value, histogrammes
-# ===========================
 def summarize(thetas):
     thetas = np.asarray(thetas)
     p_low = (np.sum(thetas <= 0) + 1) / (len(thetas) + 1)

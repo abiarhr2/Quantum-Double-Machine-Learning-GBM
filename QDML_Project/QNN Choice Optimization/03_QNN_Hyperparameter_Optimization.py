@@ -62,9 +62,7 @@ from pennylane import numpy as pnp
 
 warnings.filterwarnings("ignore")
 
-# =============================================================================
 # Fixed methodology (kept from the original script)
-# =============================================================================
 SELECTED_RADIO = [
     "original_shape_MajorAxis", "original_shape_Sphericity",
     "original_glcm_JointEntropy", "original_glcm_MaximumProbability",
@@ -85,10 +83,8 @@ EVAL_CLIP_M = (0.01, 0.99)       # same clipping as the DML propensity score (PR
 # MLP exactly as in QDML_bootstrap_paired.py (only the imputer is added, fitted on the training fold)
 MLP_HIDDEN, MLP_ALPHA, MLP_MAX_ITER = 32, 10.0, 500
 
-# =============================================================================
 # Quantum circuit: device and QNode are built ONCE and reused for every
 # configuration (the number of layers is inferred from the shape of `weights`).
-# =============================================================================
 _dev = qml.device("lightning.qubit", wires=N_QUBITS)
 
 
@@ -140,9 +136,7 @@ def train_qnn(Xtr_q, ytr, Xte_q, layers, lr, epochs, seed):
     return preds, curve, final
 
 
-# =============================================================================
 # Data
-# =============================================================================
 def load_data(path):
     df = pd.read_excel(path, header=3)
     df.columns = df.columns.str.strip()
@@ -160,9 +154,7 @@ def cfg_id(lr, epochs, layers):
     return f"lr{lr:g}_ep{epochs}_L{layers}"
 
 
-# =============================================================================
 # Persistent store of individual trainings (resume + audit trail)
-# =============================================================================
 class Store:
     def __init__(self, path):
         self.path = path
@@ -189,9 +181,7 @@ class Store:
             f.write(json.dumps(rec) + "\n")
 
 
-# =============================================================================
 # Metrics
-# =============================================================================
 def loss_vec(y, p, clip):
     pc = np.clip(p, clip[0], clip[1])
     return -(y * np.log(pc) + (1 - y) * np.log(1 - pc))
@@ -256,9 +246,7 @@ class Context:
         return res
 
 
-# =============================================================================
 # Running trainings
-# =============================================================================
 def run_one_training(ctx, lr, epochs, layers, seed, fold, tr, te, target):
     cid = cfg_id(lr, epochs, layers)
     rec = {"cfg": cid, "lr": lr, "epochs": epochs, "layers": layers, "seed": seed, "fold": fold,
@@ -350,9 +338,7 @@ def build_row(ctx, lr, epochs, layers, seed):
     return row
 
 
-# =============================================================================
 # Stages
-# =============================================================================
 def path(ctx, name):
     return os.path.join(ctx.args.outdir, name)
 
@@ -413,9 +399,7 @@ def run_stage2(ctx):
             pd.DataFrame(rows).to_csv(path(ctx, "stage2_results.csv"), index=False)  # progressive save
 
 
-# =============================================================================
 # Aggregation, ranking, reports
-# =============================================================================
 MET = ["g_LL", "g_AUC", "g_Brier", "g_pmin", "g_pmax", "g_pmean", "m_LL", "m_AUC", "m_Brier", "m_pmin",
        "m_pmax", "m_pmean", "LL_total", "prev_LL_g", "prev_LL_m", "prev_LL_total", "mlp_LL_g", "mlp_LL_m",
        "mlp_LL_total", "d_m_vs_prev", "d_m_vs_prev_se", "d_total_vs_prev", "d_total_vs_mlp",
@@ -593,9 +577,7 @@ def make_reports(ctx):
     print("\n".join(lines))
 
 
-# =============================================================================
 # Self-test: gradients, determinism, learning
-# =============================================================================
 def self_test():
     rng = np.random.RandomState(0)
     X = rng.uniform(-np.pi, np.pi, size=(8, N_QUBITS))
@@ -619,7 +601,6 @@ def self_test():
     print("SELF-TEST OK")
 
 
-# =============================================================================
 def parse():
     p = argparse.ArgumentParser(description="Two-stage QNN hyperparameter search (nuisance prediction).")
     p.add_argument("--stage", choices=["1", "2", "all", "report", "selftest"], required=True)

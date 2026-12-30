@@ -37,9 +37,7 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 
-# ===========================
 # Paramètres
-# ===========================
 N_SEEDS = 30                       # nombre de découpages différents des plis
 N_FOLDS = 5
 PROPENSITY_CLIP = 0.01
@@ -66,9 +64,7 @@ SELECTED_RADIO = [
 ]
 assert len(SELECTED_RADIO) == 12
 
-# ===========================
 # Données (identiques au script principal)
-# ===========================
 df = pd.read_excel("data/GBM_GBS.xlsx", header=3)
 df.columns = df.columns.str.strip()
 df = df.dropna(subset=["name"]).dropna(axis=1, how="all").reset_index(drop=True)
@@ -88,9 +84,7 @@ Xs = X.values
 
 n = len(Y)
 
-# ===========================
 # Configurations à comparer
-# ===========================
 def build_configs():
     cfgs = []
     for h, a, es in itertools.product(HIDDEN_SIZES, ALPHAS, EARLY_STOPPING):
@@ -116,9 +110,7 @@ def fit_predict(cfg, Xtr, ytr, Xte, seed):
     clf.fit(Xtr, ytr)
     return clf.predict_proba(Xte)[:, 1]
 
-# ===========================
 # DML sur les données originales (même formule que le script principal)
-# ===========================
 def run_task(cfg, seed):
     skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=seed)
     g_hat = np.zeros(n)
@@ -139,9 +131,7 @@ def run_task(cfg, seed):
     return {"label": cfg["label"], "seed": seed, "theta": theta, "se": se, "pval": pval,
             "ll_g": ll_g, "ll_m": ll_m, "ll_total": ll_g + ll_m}
 
-# ===========================
 # Exécution
-# ===========================
 if __name__ == "__main__":
     print(f"n = {n} | p = {X.shape[1]} | avec oedème = {D.sum()} | sans oedème = {n - D.sum()}")
     configs = build_configs()

@@ -37,11 +37,9 @@ RANDOM_STATE = 42
 N_FOLDS = 5
 PROPENSITY_CLIP = 0.01
 
-#===========================
 
 # les 12 variables
 
-#===========================
 
 
 SELECTED_RADIO = [
@@ -53,11 +51,9 @@ SELECTED_RADIO = [
 
 assert len(SELECTED_RADIO) == 12, "SELECTED_RADIO doit contenir exactement 12 variables"
 
-#=======================
 
 #1. Données
 
-#=======================
 
 df = pd.read_excel("data/GBM_GBS.xlsx", header=3)
 df.columns = df.columns.str.strip()
@@ -91,11 +87,9 @@ print(f"n = {n} | p = {X.shape[1]}")
 print(f"traitemnet : {D.sum()} avec oedème / {n - D.sum()} sans oedème\n")
 
 
-#==================================
 
 #2.Modèle de nuisance classique : réseau de neurones (MLP, sklearn) Multilayer Perceptron
 
-#==================================
 
 def classical_nn_fit_predict(Xtr, ytr ,Xte, seed = RANDOM_STATE):
     """
@@ -119,11 +113,9 @@ def classical_nn_fit_predict(Xtr, ytr ,Xte, seed = RANDOM_STATE):
     clf.fit(Xtr, ytr)
     return clf.predict_proba(Xte)[:,1] # Retourne la probabilité prédite de la classe 1 (GSM pour Y, œdème présent pour D).
 
-#===================================
 
 #3. Modèle de nuisance quantique : circuit variationnel (QNN, Pennylane)
 
-#===================================
 
 """
 Un qubit par variable d'entrée (pas de compression PCA) : chaque colonne de
@@ -195,11 +187,9 @@ def quantum_nn_fit_predict(Xtr, ytr, Xte, seed=RANDOM_STATE):
     return np.array(_quantum_predict_proba(weights, Xte_q))
 
 
-#================================================================
 
 #4. Modèle DML générique
 
-#================================================================
 
 def run_dml(nuisance_fit_predict, Xs, Y, D, n_folds=N_FOLDS, SEED=RANDOM_STATE, clip=PROPENSITY_CLIP, label=""):
     
@@ -271,11 +261,9 @@ def run_dml(nuisance_fit_predict, Xs, Y, D, n_folds=N_FOLDS, SEED=RANDOM_STATE, 
 
 
 
-#=============================================================
 
 #5. Les deux DML
 
-#=============================================================
 
 print("===DML classique (réseau de neurons MLP) ===")
 t0 = time.time()
@@ -290,11 +278,9 @@ time_quantum = time.time() - t0
 print(f"  -> terminé en {time_quantum:.1f} s")
 
 
-#===============================================================
 
 #6. Comparaison finales
 
-#===============================================================
 
 print(f"{'':15s}{'theta':>10s}{'SE':>10s}{'p-value':>10s}{'IC 95 %':>22s}{'temps':>12s}")
 for name, r, t in [("Classique (NN)", res_classical, time_classical),
@@ -304,4 +290,3 @@ for name, r, t in [("Classique (NN)", res_classical, time_classical),
  
 
 
- 

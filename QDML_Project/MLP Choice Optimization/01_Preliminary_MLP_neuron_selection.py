@@ -28,9 +28,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import log_loss
 from sklearn.pipeline import make_pipeline
 
-# ===========================
 # Paramètres
-# ===========================
 N_FOLDS = 5
 PROPENSITY_CLIP = 0.01
 HIDDEN_SIZES = [4, 8, 12, 16, 32]      # tailles de la couche cachée à tester
@@ -48,9 +46,7 @@ SELECTED_RADIO = [
 ]
 assert len(SELECTED_RADIO) == 12
 
-# ===========================
 # Données (identiques au script principal)
-# ===========================
 df = pd.read_excel("data/GBM_GBS.xlsx", header=3)
 df.columns = df.columns.str.strip()
 df = df.dropna(subset=["name"]).dropna(axis=1, how="all").reset_index(drop=True)
@@ -71,9 +67,7 @@ Xs = X.values
 n = len(Y)
 print(f"n = {n} | p = {X.shape[1]} | avec oedème = {D.sum()} | sans oedème = {n - D.sum()}\n")
 
-# ===========================
 # MLP avec taille de couche cachée variable
-# ===========================
 def make_fit_predict(hidden):
     def fit_predict(Xtr, ytr, Xte, seed=0):
         clf = MLPClassifier(hidden_layer_sizes=(hidden,), activation="relu", alpha=ALPHA,
@@ -83,9 +77,7 @@ def make_fit_predict(hidden):
     return clf.predict_proba(Xte)[:, 1] 
     
 
-# ===========================
 # DML (même formule que le script principal)
-# ===========================
 def run_dml(fit_predict, seed):
     skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=seed)
     g_hat = np.zeros(n)
@@ -106,9 +98,7 @@ def run_dml(fit_predict, seed):
             "ll_g": log_loss(Y, np.clip(g_hat, 1e-6, 1 - 1e-6)),
             "ll_m": log_loss(D, m_hat)}
 
-# ===========================
 # Boucle sur les tailles et les graines
-# ===========================
 all_rows = []
 for h in HIDDEN_SIZES:
     fp = make_fit_predict(h)
@@ -144,9 +134,7 @@ print(summary.round(4).to_string())
 print(f"\nRéférence prévalence seule : ll_g = {ll_g_ref:.4f} | ll_m = {ll_m_ref:.4f} "
       f"| total = {ll_g_ref + ll_m_ref:.4f}")
 
-# ===========================
 # Choix : le plus petit réseau dont le log-loss est proche du meilleur
-# ===========================
 best_h = summary["ll_total"].idxmin()
 tol = summary.loc[best_h, "ll_total_sd"]
 candidates = summary[summary["ll_total"] <= summary.loc[best_h, "ll_total"] + tol]

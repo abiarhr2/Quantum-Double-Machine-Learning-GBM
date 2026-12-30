@@ -1,8 +1,6 @@
-# ====================================================
 
  #7. Diagnostic des modèles de nuisance + Forest Plot
 
- # =====================================================
 
 
 import matplotlib
