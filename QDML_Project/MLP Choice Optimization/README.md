@@ -191,10 +191,6 @@ Extended MLP optimization
       v
 Best recorded MLP configuration
 32 neurons, alpha = 10
-      |
-      v
-Final DML / bootstrap experiments
-(configuration must be verified)
 ```
 
 Experiment 02 does not automatically load Experiment 01's results.
