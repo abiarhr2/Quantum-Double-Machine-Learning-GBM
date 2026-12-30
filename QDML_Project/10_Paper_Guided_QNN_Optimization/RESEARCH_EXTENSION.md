@@ -79,8 +79,8 @@ outputs are available until the jobs and finalization finish.
 From Windows PowerShell:
 
 ```powershell
-scp "$env:TEMP\exp10_research_dico.tar.gz" 'caabir@dico.couturier.prof:~/qdml_exp10_adam/'
-ssh caabir@dico.couturier.prof
+scp "$env:TEMP\exp10_research_dico.tar.gz" 'utilisateur@dico.example.org:~/qdml_exp10_adam/'
+ssh utilisateur@dico.example.org
 ```
 
 On DICO, use the existing shared Experiment 09 source, legacy feature list,

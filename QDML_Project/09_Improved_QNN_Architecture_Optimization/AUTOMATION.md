@@ -32,7 +32,7 @@ Pour une copie téléchargée hors DICO, utilisez `--artifacts C:\\exp09-export 
 Le déploiement ne soumet aucun job. Après avoir extrait le ZIP et vérifié le répertoire sur DICO, depuis la racine existante du projet :
 
 ```bash
-cd /home/caabir/projet_qdml_bootstrap/09_Improved_QNN_Architecture_Optimization
+cd ~/projet_qdml_bootstrap/09_Improved_QNN_Architecture_Optimization
 source "${EXP09_VENV:-$HOME/venv_qdml}/bin/activate"
 python -B -m automation09.orchestrator start exp09 --dry-run
 bash slurm/run_remaining_experiment.sh exp09

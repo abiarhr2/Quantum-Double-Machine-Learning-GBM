@@ -29,7 +29,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 BOOT_SEED = 0
-REF_FOLD_HASH = "a56f4caa2b1e"   # plis du bootstrap MLP existant (voir QDML_Bootstrap_With_Optimized_QNN_and_MLP.py)
+REF_FOLD_HASH = "a56f4caa2b1e"   # plis du bootstrap MLP existant (voir 05_QNN_Optimized_Paired_Bootstrap.py)
 MODELS = ["NN", "QNN", "QNN_OPT"]
 LABELS = {"NN": "MLP", "QNN": "QNN (L1, 40 ép.)", "QNN_OPT": "QNN_OPT (L3, 120 ép.)"}
 COLORS = {"NN": "#2a78d6", "QNN": "#eb6834", "QNN_OPT": "#1baf7a"}   # ordre catégoriel fixe

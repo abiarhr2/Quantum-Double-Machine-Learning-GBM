@@ -12,9 +12,9 @@ L'appariement est valide car, pour une itération b, l'échantillon (graine BOOT
 ne dépendent que des données, pas du modèle.
 
 Utilisation :
-  python QDML_Bootstrap_With_Optimized_QNN_and_MLP.py --check                      # vérifications, aucun entraînement
-  python QDML_Bootstrap_With_Optimized_QNN_and_MLP.py --start 0 --end 50           # estimation originale + itérations 0..49
-  python QDML_Bootstrap_With_Optimized_QNN_and_MLP.py --start 50 --end 100 --skip-original
+  python 05_QNN_Optimized_Paired_Bootstrap.py --check                      # vérifications, aucun entraînement
+  python 05_QNN_Optimized_Paired_Bootstrap.py --start 0 --end 50           # estimation originale + itérations 0..49
+  python 05_QNN_Optimized_Paired_Bootstrap.py --start 50 --end 100 --skip-original
 
 """
 

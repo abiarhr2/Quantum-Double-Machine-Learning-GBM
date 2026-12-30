@@ -15,8 +15,8 @@ The legacy Experiment 05 script is read only for the ordered radiomic column nam
 Upload the archive from Windows PowerShell.
 
 ```powershell
-scp "$env:TEMP\exp08_pca07_dico.tar.gz" 'caabir@dico.couturier.prof:~/qdml_exp10_adam/'
-ssh caabir@dico.couturier.prof
+scp "$env:TEMP\exp08_pca07_dico.tar.gz" 'utilisateur@dico.example.org:~/qdml_exp10_adam/'
+ssh utilisateur@dico.example.org
 ```
 
 On DICO, extract into the existing project tree and submit the stages in order.
