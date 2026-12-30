@@ -1,6 +1,6 @@
 # Experiment 10 — Paper-guided QNN optimization
 
-Stage A extracts saved Experiment 09 evidence and assesses what can be identified from its adaptive search. Stage B provides optional controlled candidates and an execution framework. The current scientific state is INSUFFICIENT_RESULTS because the local Experiment 09 results directory contains only placeholders.
+Stage A analyzes saved Experiment 09 results. Stage B defines controlled candidates and runs the Experiment 10 comparisons. The Stage A readiness check uses the downloaded Experiment 09 job outputs.
 
 ## Single-stage encoding policy
 

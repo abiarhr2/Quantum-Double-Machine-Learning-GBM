@@ -207,7 +207,7 @@ The fact that their CSV summaries identify the same best configuration supports 
 
 ### Cross-fitting
 
-Both supplied scripts use five-fold `StratifiedKFold`, stratified on edema status.
+Both optimization scripts use five-fold `StratifiedKFold`, stratified on edema status.
 
 They do not use patient-group-aware `StratifiedGroupKFold`.
 
@@ -215,7 +215,7 @@ They do not use patient-group-aware `StratifiedGroupKFold`.
 
 Missing radiomic values are replaced using column medians.
 
-In both supplied scripts, median imputation occurs before cross-fitting. This can introduce preprocessing leakage.
+Both optimization scripts apply median imputation before cross-fitting. This can introduce preprocessing leakage.
 
 ### Standardization
 
@@ -286,5 +286,4 @@ MLP_Optimization/
 2. The first CSV records 45 configurations and 1,350 evaluations, which do not match the supplied File 01 script.
 3. The second CSV records 14 configurations and 420 evaluations, consistent with File 02.
 4. Both CSV summaries identify an MLP with 32 hidden neurons and alpha = 10 as the best configuration by mean combined log-loss.
-5. The final MLP configuration used in the 1,000-iteration bootstrap has not yet been verified from its training code.
-6. The optimization results describe nuisance prediction performance, while the final bootstrap describes the uncertainty of the DML coefficient.
+5. The optimization results describe nuisance prediction performance. The final bootstrap describes the uncertainty of the DML coefficient.
