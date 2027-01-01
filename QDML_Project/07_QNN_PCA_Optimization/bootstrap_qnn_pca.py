@@ -97,7 +97,6 @@ def resume_iteration(out, b, X, Y, D, cfg, ident):
         check_iteration(path, b, X, D, idx, ident)
         return False
     with exclusive_lock(path.with_suffix('.lock')):
-        # Another worker may have finished while this worker waited.
         if path.exists():
             check_iteration(path, b, X, D, idx, ident)
             return False

@@ -229,7 +229,6 @@ FOLD_HASH = fold_fingerprint()
 PAIRED = FOLD_HASH == REF_FOLD_HASH
 
 def save_csv(rows, path):
-    """Écriture atomique : un job tué ne laisse jamais un fichier tronqué."""
     tmp = path + ".tmp"
     pd.DataFrame(rows).to_csv(tmp, index=False)
     os.replace(tmp, path)
