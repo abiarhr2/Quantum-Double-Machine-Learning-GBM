@@ -21,12 +21,9 @@ RESULT_METRICS = (
 
 @contextmanager
 def exclusive_lock(path):
-    # The OS releases the lock on process death. Keep the inode in place so
-    # concurrent processes always lock the same file.
     with path.open('a+b') as handle:
         handle.seek(0)
         if os.name == 'nt':
-            # Use a kernel lock on the first byte for local Windows runs.
             import errno
             import msvcrt
 
